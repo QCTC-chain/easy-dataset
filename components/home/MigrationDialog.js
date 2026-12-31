@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogTitle,
@@ -43,6 +43,13 @@ export default function MigrationDialog({ open, onClose, projectIds = [] }) {
   const [progress, setProgress] = useState(0);
   const [statusText, setStatusText] = useState('');
   const [processingIds, setProcessingIds] = useState([]);
+  // Web 部署下服务端 xdg-open 对浏览器用户不可见, 仅桌面端(Electron)展示打开目录按钮
+  const [isElectron, setIsElectron] = useState(false);
+  const [migrationErrors, setMigrationErrors] = useState([]);
+
+  useEffect(() => {
+    setIsElectron(Boolean(window.electron));
+  }, []);
 
   // 打开项目目录
   const handleOpenDirectory = async projectId => {
@@ -169,6 +176,7 @@ export default function MigrationDialog({ open, onClose, projectIds = [] }) {
       if (task.status === 'completed') {
         // 任务完成
         setMigratedCount(task.completed);
+        setMigrationErrors(task.errors || []);
         setSuccess(true);
         setMigrating(false);
         setStatusText(t('migration.completed'));
@@ -217,9 +225,23 @@ export default function MigrationDialog({ open, onClose, projectIds = [] }) {
 
       <DialogContent>
         {success ? (
-          <Alert severity="success" sx={{ mb: 2 }}>
-            {t('migration.success', { count: migratedCount })}
-          </Alert>
+          <>
+            <Alert severity={migratedCount > 0 ? 'success' : 'info'} sx={{ mb: 2 }}>
+              {migratedCount > 0
+                ? t('migration.success', { count: migratedCount })
+                : t('migration.nothingToMigrate')}
+            </Alert>
+            {migrationErrors.length > 0 && (
+              <Alert severity="warning" sx={{ mb: 2 }}>
+                {t('migration.someFailed', { count: migrationErrors.length })}
+                {migrationErrors.slice(0, 3).map(e => (
+                  <Typography key={e.projectId} variant="caption" component="div">
+                    {e.projectId}: {e.error}
+                  </Typography>
+                ))}
+              </Alert>
+            )}
+          </>
         ) : error ? (
           <Alert severity="error" sx={{ mb: 2 }}>
             {error}
@@ -241,17 +263,19 @@ export default function MigrationDialog({ open, onClose, projectIds = [] }) {
                   <ListItem key={id}>
                     <ListItemText primary={id} />
                     <ListItemSecondaryAction>
-                      <Tooltip title={t('migration.openDirectory')}>
-                        <IconButton
-                          edge="end"
-                          aria-label="open"
-                          onClick={() => handleOpenDirectory(id)}
-                          disabled={processingIds.includes(id)}
-                          size="small"
-                        >
-                          <FolderOpenIcon fontSize="small" />
-                        </IconButton>
-                      </Tooltip>
+                      {isElectron && (
+                        <Tooltip title={t('migration.openDirectory')}>
+                          <IconButton
+                            edge="end"
+                            aria-label="open"
+                            onClick={() => handleOpenDirectory(id)}
+                            disabled={processingIds.includes(id)}
+                            size="small"
+                          >
+                            <FolderOpenIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                      )}
                       <Tooltip title={t('migration.deleteDirectory')}>
                         <IconButton
                           edge="end"

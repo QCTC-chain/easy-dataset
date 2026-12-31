@@ -1059,7 +1059,9 @@
     "deleteDirectory": "删除项目目录",
     "confirmDelete": "确定要删除此项目目录吗？此操作不可恢复。",
     "openDirectoryFailed": "打开项目目录失败",
-    "deleteDirectoryFailed": "删除项目目录失败"
+    "deleteDirectoryFailed": "删除项目目录失败",
+    "nothingToMigrate": "这些目录中没有旧版数据(缺少 config.json),无需迁移。如确认不再需要,可点击条目右侧的删除按钮清理目录。",
+    "someFailed": "有 {{count}} 个项目迁移失败:"
   },
   "distill": {
     "title": "数据蒸馏",

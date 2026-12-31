@@ -1103,7 +1103,9 @@
     "deleteDirectory": "Delete Directory",
     "confirmDelete": "Are you sure you want to delete this project directory? This action cannot be undone.",
     "openDirectoryFailed": "Failed to open project directory",
-    "deleteDirectoryFailed": "Failed to delete project directory"
+    "deleteDirectoryFailed": "Failed to delete project directory",
+    "nothingToMigrate": "No legacy data found in these directories (missing config.json) — nothing to migrate. If they are no longer needed, remove them with the delete button on the right.",
+    "someFailed": "{{count}} projects failed to migrate:"
   },
   "distill": {
     "title": "Distill",

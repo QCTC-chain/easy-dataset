@@ -405,3 +405,15 @@ model EvalResults {
   @@index([taskId])
   @@index([evalDatasetId])
 }
+
+model WeknoraConfig {
+  id       String   @id @default("default")
+  baseUrl  String
+  authMode String
+  email    String?
+  password String?
+  apiKey   String?
+  token    String?
+  createAt DateTime @default(now())
+  updateAt DateTime @updatedAt
+}

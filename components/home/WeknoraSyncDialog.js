@@ -41,8 +41,6 @@ import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 
-const CONFIG_STORAGE_KEY = 'weknora-sync-config';
-
 const formatFileSize = size => {
   if (!size) return '0 B';
   const units = ['B', 'KB', 'MB', 'GB'];
@@ -94,21 +92,24 @@ export default function WeknoraSyncDialog({ open, onClose }) {
   const [syncProgress, setSyncProgress] = useState({ done: 0, total: 0, current: '' });
   const [syncResult, setSyncResult] = useState(null); // {projectId, totalChunks}
 
-  // 打开时恢复上次的连接配置
+  // 打开时回读服务端连接配置(不含凭据, 凭据只存在服务端)
   useEffect(() => {
-    if (open) {
-      try {
-        const saved = JSON.parse(localStorage.getItem(CONFIG_STORAGE_KEY) || '{}');
+    if (!open) return;
+    let cancelled = false;
+    fetch('/api/weknora/connection')
+      .then(res => res.json())
+      .then(saved => {
+        if (cancelled || !saved?.configured) return;
         if (saved.baseUrl) setBaseUrl(saved.baseUrl);
         if (saved.authMode) setAuthMode(saved.authMode);
         if (saved.email) setEmail(saved.email);
-        if (saved.apiKey) setApiKey(saved.apiKey);
-        if (saved.token) setToken(saved.token);
-        else if (sessionStorage.getItem('weknora-token')) setToken(sessionStorage.getItem('weknora-token'));
-      } catch (e) {
-        /* 忽略损坏的本地配置 */
-      }
-    }
+      })
+      .catch(() => {
+        /* 读取失败不影响手动填写 */
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [open]);
 
   const resetAll = () => {
@@ -127,41 +128,30 @@ export default function WeknoraSyncDialog({ open, onClose }) {
 
   const handleClose = () => {
     onClose();
-    // 同步完成后关闭即重置, 保留连接配置
+    // 同步完成后关闭即重置, 连接配置保存在服务端
     if (syncResult) resetAll();
   };
 
-  /** WeKnora API 请求封装 */
-  const wkFetch = useCallback(
-    async (path, options = {}) => {
-      const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
-      if (authMode === 'apikey') {
-        headers['X-API-Key'] = apiKey;
-      } else {
-        headers['Authorization'] = `Bearer ${token}`;
-      }
-      const res = await fetch(`${baseUrl}${path}`, { ...options, headers });
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        throw new Error(body.error || body.message || `${res.status} ${res.statusText}`);
-      }
-      return res.json();
-    },
-    [baseUrl, authMode, apiKey, token]
-  );
+  /** WeKnora API 请求封装: 一律走本项目的 /api/weknora 代理, 凭据在服务端 */
+  const wkFetch = useCallback(async (path, options = {}) => {
+    const res = await fetch(path, options);
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(body.error || body.message || `${res.status} ${res.statusText}`);
+    }
+    return res.json();
+  }, []);
 
   /** WeKnora 文档列表 */
   const fetchKbDocs = useCallback(
     async (kbId) => {
-      const res = await wkFetch(`/api/v1/knowledge-bases/${kbId}/knowledge?page=1&page_size=100`);
+      const res = await wkFetch(`/api/weknora/knowledge-bases/${kbId}/knowledge?page=1&page_size=100`);
       const docs = (res.data || []).filter(doc => doc.parse_status === 'completed');
       // 拉取每个文档的分块数
       const withCounts = await Promise.all(
         docs.map(async doc => {
           try {
-            const chunksRes = await wkFetch(
-              `/api/v1/chunks/${doc.id}?page=1&page_size=1`
-            );
+            const chunksRes = await wkFetch(`/api/weknora/chunks/${doc.id}?page=1&page_size=1`);
             return { ...doc, chunkCount: chunksRes.total || 0 };
           } catch (e) {
             return { ...doc, chunkCount: null };
@@ -173,51 +163,23 @@ export default function WeknoraSyncDialog({ open, onClose }) {
     [wkFetch]
   );
 
-  /** 步骤 0: 测试连接 */
+  /** 步骤 0: 保存并测试连接(凭据只提交到服务端) */
   const handleConnect = async () => {
     setError('');
     setConnecting(true);
     try {
-      let newToken = token;
-      if (authMode === 'password') {
-        const res = await fetch(`${baseUrl}/api/v1/auth/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.success) {
-          throw new Error(data.message || t('weknora.error.loginFailed'));
-        }
-        newToken = data.token;
-        setToken(newToken);
+      const res = await fetch('/api/weknora/connection', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ baseUrl, authMode, email, password, apiKey, token })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || `${res.status} ${res.statusText}`);
       }
 
-      // 供文本处理页的“同步回 WeKnora”复用
-      if (authMode === 'password') {
-        sessionStorage.setItem('weknora-token', newToken);
-      }
-
-      const bearer = authMode === 'password' ? newToken : token;
-      const headers =
-        authMode === 'apikey'
-          ? { 'X-API-Key': apiKey }
-          : { Authorization: `Bearer ${bearer}` };
-      const res = await fetch(`${baseUrl}/api/v1/knowledge-bases`, { headers });
-      if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
-      const data = await res.json();
-      setKbs(data.data || []);
-
-      localStorage.setItem(
-        CONFIG_STORAGE_KEY,
-        JSON.stringify({
-          baseUrl,
-          authMode,
-          email,
-          apiKey: authMode === 'apikey' ? apiKey : '',
-          token: authMode === 'token' ? token : ''
-        })
-      );
+      const kbsRes = await wkFetch('/api/weknora/knowledge-bases');
+      setKbs(kbsRes.data || []);
       setStep(1);
     } catch (e) {
       setError(String(e.message || e));
@@ -272,7 +234,7 @@ export default function WeknoraSyncDialog({ open, onClose }) {
     setPreviewOpen(true);
     setPreview({ doc, chunks: [], loading: true });
     try {
-      const res = await wkFetch(`/api/v1/chunks/${doc.id}?page=1&page_size=3`);
+      const res = await wkFetch(`/api/weknora/chunks/${doc.id}?page=1&page_size=3`);
       setPreview({ doc, chunks: res.data || [], loading: false });
     } catch (e) {
       setPreview({ doc, chunks: [], loading: false, error: String(e.message || e) });
@@ -333,9 +295,7 @@ export default function WeknoraSyncDialog({ open, onClose }) {
         const pageSize = 100;
         // eslint-disable-next-line no-constant-condition
         while (true) {
-          const res = await wkFetch(
-            `/api/v1/chunks/${doc.id}?page=${page}&page_size=${pageSize}`
-          );
+          const res = await wkFetch(`/api/weknora/chunks/${doc.id}?page=${page}&page_size=${pageSize}`);
           chunks.push(...(res.data || []));
           if (chunks.length >= (res.total || 0) || !res.data?.length) break;
           page += 1;

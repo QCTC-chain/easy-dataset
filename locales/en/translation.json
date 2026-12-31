@@ -1956,6 +1956,25 @@
     "error.createProject": "Failed to create project",
     "error.syncDoc": "Failed to sync document",
     "authToken": "Existing Token",
-    "tokenLabel": "Access Token (JWT)"
+    "tokenLabel": "Access Token (JWT)",
+    "push.entry": "Sync back to WeKnora",
+    "push.title": "Sync back to WeKnora: {{name}}",
+    "push.noAuth": "WeKnora not connected. Connect from the home page first",
+    "push.loadFailed": "Failed to load local chunks",
+    "push.summary": "{{total}} local chunks compared with WeKnora: {{modified}} modified",
+    "push.colName": "Chunk",
+    "push.colStatus": "Status",
+    "push.colPreview": "Preview",
+    "push.modified": "Modified",
+    "push.unchanged": "Unchanged",
+    "push.gone": "Deleted in WeKnora",
+    "push.localOnly": "New locally (push not supported)",
+    "push.remoteExtra": "Extra in WeKnora",
+    "push.allowDelete": "Also delete {{n}} extra chunks in WeKnora (irreversible)",
+    "push.pushBtn": "Push to WeKnora ({{n}})",
+    "push.result": "Push complete: {{ok}} succeeded, {{failed}} failed",
+    "push.conflict": "Chunk changed on WeKnora side, conflict",
+    "push.deleteFailed": "Delete failed",
+    "push.retry": "Re-compare"
   }
 }

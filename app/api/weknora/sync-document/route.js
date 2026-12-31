@@ -64,7 +64,8 @@ export async function POST(request) {
       fileName: file.fileName,
       content: chunk.content,
       summary: `${file.fileName} WeKnora 分块 ${i + 1}/${validChunks.length}`,
-      size: chunk.content.length
+      size: chunk.content.length,
+      weknoraChunkId: chunk.id || null
     }));
 
     await saveChunks(chunkRows);

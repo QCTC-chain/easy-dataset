@@ -43,6 +43,8 @@ import { selectedModelInfoAtom } from '@/lib/store';
 import MarkdownViewDialog from '../MarkdownViewDialog';
 import GaPairsIndicator from '../../mga/GaPairsIndicator';
 import DomainTreeActionDialog from './DomainTreeActionDialog';
+import WeknoraPushDialog from '../WeknoraPushDialog';
+import CloudSyncIcon from '@mui/icons-material/CloudSync';
 import i18n from '@/lib/i18n';
 import { toast } from 'sonner';
 
@@ -86,6 +88,10 @@ export default function FileList({
   const [batchDeleteDialogOpen, setBatchDeleteDialogOpen] = useState(false);
   const [domainTreeActionOpen, setDomainTreeActionOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+
+  // 同步回 WeKnora
+  const [pushOpen, setPushOpen] = useState(false);
+  const [pushFile, setPushFile] = useState(null);
 
   // 搜索相关状态
   const [searchTerm, setSearchTerm] = useState('');
@@ -828,6 +834,20 @@ export default function FileList({
                       onChange={e => handleCheckboxChange(file.id, e.target.checked)}
                     />
                     <GaPairsIndicator projectId={projectId} fileId={file.id} fileName={file.fileName} />
+                    {file.path?.startsWith('weknora://') && (
+                      <Tooltip title={t('weknora.push.entry')}>
+                        <IconButton
+                          color="primary"
+                          aria-label={t('weknora.push.entry')}
+                          onClick={() => {
+                            setPushFile(file);
+                            setPushOpen(true);
+                          }}
+                        >
+                          <CloudSyncIcon />
+                        </IconButton>
+                      </Tooltip>
+                    )}
                     <Tooltip title={t('textSplit.download')}>
                       <IconButton color="primary" onClick={() => handleDownload(file.id, file.fileName)}>
                         <Download />
@@ -868,6 +888,15 @@ export default function FileList({
         onClose={handleCloseViewDialog}
         projectId={projectId}
         onSaveSuccess={refreshTextChunks}
+      />
+
+      {/* 同步回 WeKnora 对话框 */}
+      <WeknoraPushDialog
+        open={pushOpen}
+        onClose={() => setPushOpen(false)}
+        projectId={projectId}
+        file={pushFile}
+        onPushed={refreshTextChunks}
       />
 
       {/* 新增：批量生成GA对对话框 */}

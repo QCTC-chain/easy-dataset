@@ -1910,6 +1910,25 @@
     "error.createProject": "创建项目失败",
     "error.syncDoc": "同步文档失败",
     "authToken": "已有 Token",
-    "tokenLabel": "访问令牌 (JWT)"
+    "tokenLabel": "访问令牌 (JWT)",
+    "push.entry": "同步回 WeKnora",
+    "push.title": "同步回 WeKnora: {{name}}",
+    "push.noAuth": "未配置 WeKnora 连接, 请先在首页\"从 WeKnora 同步\"完成连接",
+    "push.loadFailed": "读取本地分块失败",
+    "push.summary": "本地 {{total}} 个分块与 WeKnora 对比: {{modified}} 个已修改",
+    "push.colName": "分块",
+    "push.colStatus": "状态",
+    "push.colPreview": "内容预览",
+    "push.modified": "已修改",
+    "push.unchanged": "未变化",
+    "push.gone": "WeKnora 已删除",
+    "push.localOnly": "本地新增(暂不支持推送)",
+    "push.remoteExtra": "WeKnora 多余",
+    "push.allowDelete": "同时删除 WeKnora 端多余的 {{n}} 个分块(不可恢复)",
+    "push.pushBtn": "推送到 WeKnora ({{n}})",
+    "push.result": "推送完成: 成功 {{ok}} 条, 失败 {{failed}} 条",
+    "push.conflict": "WeKnora 端有更新的修改, 存在冲突",
+    "push.deleteFailed": "删除失败",
+    "push.retry": "重新对比"
   }
 }

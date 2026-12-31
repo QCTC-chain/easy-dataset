@@ -11,7 +11,7 @@ export async function POST(request, { params }) {
     }
     const { array } = await request.json();
     // 获取文本块内容
-    const chunk = await getChunksByFileIds(array);
+    const chunk = await getChunksByFileIds(projectId, array);
 
     return NextResponse.json(chunk);
   } catch (error) {

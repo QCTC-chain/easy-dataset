@@ -104,6 +104,7 @@ export default function WeknoraSyncDialog({ open, onClose }) {
         if (saved.email) setEmail(saved.email);
         if (saved.apiKey) setApiKey(saved.apiKey);
         if (saved.token) setToken(saved.token);
+        else if (sessionStorage.getItem('weknora-token')) setToken(sessionStorage.getItem('weknora-token'));
       } catch (e) {
         /* 忽略损坏的本地配置 */
       }
@@ -190,6 +191,11 @@ export default function WeknoraSyncDialog({ open, onClose }) {
         }
         newToken = data.token;
         setToken(newToken);
+      }
+
+      // 供文本处理页的“同步回 WeKnora”复用
+      if (authMode === 'password') {
+        sessionStorage.setItem('weknora-token', newToken);
       }
 
       const bearer = authMode === 'password' ? newToken : token;
@@ -348,7 +354,7 @@ export default function WeknoraSyncDialog({ open, onClose }) {
               size: doc.file_size || 0,
               md5: doc.file_hash || ''
             },
-            chunks: chunks.map(c => ({ content: c.content, index: c.chunk_index }))
+            chunks: chunks.map(c => ({ content: c.content, index: c.chunk_index, id: c.id }))
           })
         });
         if (!syncRes.ok) {

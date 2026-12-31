@@ -315,7 +315,8 @@
     "back": "Voltar",
     "refresh": "Atualizar",
     "expand": "Expandir Todos",
-    "collapse": "Recolher Conteúdo"
+    "collapse": "Recolher Conteúdo",
+    "next": "Próximo"
   },
   "home": {
     "title": "Easy Dataset",

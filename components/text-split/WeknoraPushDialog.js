@@ -317,7 +317,7 @@ export default function WeknoraPushDialog({ open, onClose, projectId, file, onPu
             {t('weknora.push.pushBtn', { n: pending + pendingDeletes })}
           </Button>
         )}
-        {result && result.failed.length === 0 && <Button onClick={onClose}>{t('common.done')}</Button>}
+        {result && result.failed.length === 0 && <Button onClick={onClose}>{t('common.complete')}</Button>}
         {result && result.failed.length > 0 && (
           <Button variant="contained" onClick={load}>
             {t('weknora.push.retry')}

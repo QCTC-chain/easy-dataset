@@ -328,7 +328,8 @@
     "collapse": "Daralt",
     "project": "Proje",
     "error": "Hata",
-    "contextNavigation": "Bağlam navigasyonu"
+    "contextNavigation": "Bağlam navigasyonu",
+    "next": "İleri"
   },
   "home": {
     "title": "Easy Dataset",

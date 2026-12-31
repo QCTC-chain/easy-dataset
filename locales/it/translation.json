@@ -345,7 +345,9 @@
     "copied": "copiato",
     "generating": "Creazione...",
     "items": "elemento",
-    "detailInfo": "Informazioni dettagliate"
+    "detailInfo": "Informazioni dettagliate",
+    "back": "Indietro",
+    "next": "Avanti"
   },
   "home": {
     "title": "Easy Dataset",

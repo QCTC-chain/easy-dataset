@@ -318,13 +318,15 @@
     "collapse": "收起内容",
     "project": "项目",
     "error": "错误",
-    "contextNavigation": "上下文导航"
+    "contextNavigation": "上下文导航",
+    "next": "下一步"
   },
   "home": {
     "title": "Easy Dataset",
     "subtitle": "一个强大的大型语言模型微调数据集创建工具",
     "createProject": "创建项目",
-    "searchDataset": "搜索公开数据集"
+    "searchDataset": "搜索公开数据集",
+    "syncWeknora": "从 WeKnora 同步"
   },
   "projects": {
     "reuseConfig": "复用模型配置",
@@ -1873,5 +1875,41 @@
     "detailResults": "详细结果",
     "left": "左",
     "right": "右"
+  },
+  "weknora": {
+    "title": "从 WeKnora 同步数据",
+    "step.connect": "连接 WeKnora",
+    "step.select": "选择文档",
+    "step.target": "选择目标项目",
+    "baseUrl": "WeKnora 服务地址",
+    "authMode": "认证方式",
+    "authPassword": "账号密码",
+    "authApiKey": "API Key",
+    "email": "邮箱",
+    "password": "密码",
+    "connect": "连接",
+    "knowledgeBase": "知识库",
+    "docs": "文档",
+    "chunks": "分块",
+    "noDocs": "该知识库暂无解析完成的文档",
+    "preview": "预览分块",
+    "previewTitle": "分块预览: {{name}}",
+    "chunkN": "分块 {{n}}",
+    "selectedSummary": "已选 {{docs}} 个文档, 共约 {{chunks}} 个分块",
+    "target": "同步到",
+    "targetNew": "新建项目",
+    "targetExisting": "同步到现有项目",
+    "projectName": "项目名称",
+    "projectDesc": "项目描述",
+    "chooseProject": "请选择项目",
+    "startSync": "开始同步",
+    "syncing": "正在同步: {{current}}",
+    "syncDone": "同步完成: {{docs}} 个文档, 共 {{chunks}} 个分块已进入项目",
+    "goToProject": "前往项目处理",
+    "error.loginFailed": "登录失败, 请检查邮箱和密码",
+    "error.createProject": "创建项目失败",
+    "error.syncDoc": "同步文档失败",
+    "authToken": "已有 Token",
+    "tokenLabel": "访问令牌 (JWT)"
   }
 }

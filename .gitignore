@@ -20,4 +20,5 @@ prisma/local-db/db.sqlite
 /local-db2
 .trae
 opencode.json
-merge-translations.js
+merge-translations.js.proto/
+prisma/db.proto.sqlite

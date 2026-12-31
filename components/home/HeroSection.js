@@ -3,13 +3,14 @@
 import { Box, Container, Typography, Button, useMediaQuery } from '@mui/material';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import SearchIcon from '@mui/icons-material/Search';
+import SyncIcon from '@mui/icons-material/Sync';
 import { styles } from '@/styles/home';
 import { useTheme } from '@mui/material';
 import { motion } from 'framer-motion';
 import ParticleBackground from './ParticleBackground';
 import { useTranslation } from 'react-i18next';
 
-export default function HeroSection({ onCreateProject }) {
+export default function HeroSection({ onCreateProject, onSyncWeknora }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -103,6 +104,27 @@ export default function HeroSection({ onCreateProject }) {
               }}
             >
               {t('home.createProject')}
+            </Button>
+            <Button
+              variant="contained"
+              size="large"
+              onClick={onSyncWeknora}
+              startIcon={<SyncIcon />}
+              sx={{
+                ...styles.createButton(theme),
+                fontWeight: 600,
+                transition: 'all 0.3s ease',
+                transform: 'translateY(0)',
+                px: 4,
+                py: 1.5,
+                borderRadius: '12px',
+                '&:hover': {
+                  transform: 'translateY(-3px)',
+                  boxShadow: '0 10px 25px rgba(0, 0, 0, 0.2)'
+                }
+              }}
+            >
+              {t('home.syncWeknora')}
             </Button>
             <Button
               variant="contained"

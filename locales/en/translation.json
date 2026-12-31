@@ -321,13 +321,15 @@
     "collapse": "Collapse",
     "project": "Project",
     "error": "Error",
-    "contextNavigation": "Context navigation"
+    "contextNavigation": "Context navigation",
+    "next": "Next"
   },
   "home": {
     "title": "Easy Dataset",
     "subtitle": "A powerful tool for creating fine-tuning datasets for Large Language Models",
     "createProject": "Create Project",
-    "searchDataset": "Search Public Datasets"
+    "searchDataset": "Search Public Datasets",
+    "syncWeknora": "Sync from WeKnora"
   },
   "projects": {
     "reuseConfig": "Reuse Model Config",
@@ -1919,5 +1921,41 @@
     "detailResults": "Detailed Results",
     "left": "Left",
     "right": "Right"
+  },
+  "weknora": {
+    "title": "Sync Data from WeKnora",
+    "step.connect": "Connect WeKnora",
+    "step.select": "Select Documents",
+    "step.target": "Choose Target Project",
+    "baseUrl": "WeKnora Server URL",
+    "authMode": "Auth Method",
+    "authPassword": "Email & Password",
+    "authApiKey": "API Key",
+    "email": "Email",
+    "password": "Password",
+    "connect": "Connect",
+    "knowledgeBase": "Knowledge Base",
+    "docs": "docs",
+    "chunks": "chunks",
+    "noDocs": "No parsed documents in this knowledge base",
+    "preview": "Preview chunks",
+    "previewTitle": "Chunk Preview: {{name}}",
+    "chunkN": "Chunk {{n}}",
+    "selectedSummary": "{{docs}} documents selected, ~{{chunks}} chunks in total",
+    "target": "Sync to",
+    "targetNew": "Create new project",
+    "targetExisting": "Sync into existing project",
+    "projectName": "Project Name",
+    "projectDesc": "Project Description",
+    "chooseProject": "Choose a project",
+    "startSync": "Start Sync",
+    "syncing": "Syncing: {{current}}",
+    "syncDone": "Sync complete: {{docs}} documents, {{chunks}} chunks added to the project",
+    "goToProject": "Go to Project",
+    "error.loginFailed": "Login failed, check email and password",
+    "error.createProject": "Failed to create project",
+    "error.syncDoc": "Failed to sync document",
+    "authToken": "Existing Token",
+    "tokenLabel": "Access Token (JWT)"
   }
 }

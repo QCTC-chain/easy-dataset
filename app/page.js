@@ -7,6 +7,7 @@ import Navbar from '@/components/Navbar/index';
 import HeroSection from '@/components/home/HeroSection';
 import ProjectList from '@/components/home/ProjectList';
 import CreateProjectDialog from '@/components/home/CreateProjectDialog';
+import WeknoraSyncDialog from '@/components/home/WeknoraSyncDialog';
 import MigrationDialog from '@/components/home/MigrationDialog';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -17,8 +18,16 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [weknoraDialogOpen, setWeknoraDialogOpen] = useState(false);
   const [unmigratedProjects, setUnmigratedProjects] = useState([]);
   const [migrationDialogOpen, setMigrationDialogOpen] = useState(false);
+
+  // 演示入口: /?weknora=1 直接打开 WeKnora 同步向导
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('weknora') === '1') {
+      setWeknoraDialogOpen(true);
+    }
+  }, []);
 
   useEffect(() => {
     async function fetchProjects() {
@@ -74,7 +83,10 @@ export default function Home() {
     <main style={{ overflow: 'hidden', position: 'relative' }}>
       <Navbar projects={projects} />
 
-      <HeroSection onCreateProject={() => setCreateDialogOpen(true)} />
+      <HeroSection
+        onCreateProject={() => setCreateDialogOpen(true)}
+        onSyncWeknora={() => setWeknoraDialogOpen(true)}
+      />
 
       <Container
         maxWidth="lg"
@@ -141,6 +153,7 @@ export default function Home() {
       </Container>
 
       <CreateProjectDialog open={createDialogOpen} onClose={() => setCreateDialogOpen(false)} />
+      <WeknoraSyncDialog open={weknoraDialogOpen} onClose={() => setWeknoraDialogOpen(false)} />
 
       {/* 项目迁移对话框 */}
       <MigrationDialog

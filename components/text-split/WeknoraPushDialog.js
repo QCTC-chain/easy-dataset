@@ -26,8 +26,6 @@ import {
 } from '@mui/material';
 import CloudSyncIcon from '@mui/icons-material/CloudSync';
 
-const CONFIG_STORAGE_KEY = 'weknora-sync-config';
-
 /**
  * 状态分类: modified 本地已改 / unchanged 未变化 / gone WeKnora 已删除该分块 / local-only 本地新增 / remote-extra WeKnora 多余
  */
@@ -62,7 +60,7 @@ function buildDiff(localChunks, remoteChunks) {
 /**
  * 把本地编辑过的分块推送回 WeKnora
  * 数据来源: file.path 为 weknora://<knowledgeId> 的文件, 本地分块带 weknoraChunkId
- * 推送方式: PUT /api/v1/chunks/:knowledgeId/:chunkId { content, expected_revision }
+ * 推送方式: PUT /api/weknora/chunks/:knowledgeId/:chunkId { content, expected_revision }
  */
 export default function WeknoraPushDialog({ open, onClose, projectId, file, onPushed }) {
   const { t } = useTranslation();
@@ -78,24 +76,6 @@ export default function WeknoraPushDialog({ open, onClose, projectId, file, onPu
 
   const knowledgeId = file?.path?.startsWith('weknora://') ? file.path.slice('weknora://'.length) : null;
 
-  /** 从本地存储还原连接凭据 */
-  const resolveAuth = useCallback(() => {
-    let config = {};
-    try {
-      config = JSON.parse(localStorage.getItem(CONFIG_STORAGE_KEY) || '{}');
-    } catch (e) {
-      /* ignore */
-    }
-    if (config.authMode === 'apikey' && config.apiKey) {
-      return { baseUrl: config.baseUrl, headers: { 'X-API-Key': config.apiKey } };
-    }
-    const token = config.token || sessionStorage.getItem('weknora-token');
-    if (token) {
-      return { baseUrl: config.baseUrl, headers: { Authorization: `Bearer ${token}` } };
-    }
-    return null;
-  }, []);
-
   const load = useCallback(async () => {
     setError('');
     setLoading(true);
@@ -103,8 +83,9 @@ export default function WeknoraPushDialog({ open, onClose, projectId, file, onPu
     setSelected(new Set());
     setResult(null);
     try {
-      const auth = resolveAuth();
-      if (!auth) throw new Error(t('weknora.push.noAuth'));
+      // 连接配置在服务端, 未配置时提示先去首页连接
+      const conn = await fetch('/api/weknora/connection').then(r => r.json());
+      if (!conn.configured) throw new Error(t('weknora.push.noAuth'));
 
       // 本地分块
       const localRes = await fetch(`/api/projects/${projectId}/chunks`, {
@@ -120,11 +101,11 @@ export default function WeknoraPushDialog({ open, onClose, projectId, file, onPu
       let page = 1;
       // eslint-disable-next-line no-constant-condition
       while (true) {
-        const res = await fetch(
-          `${auth.baseUrl}/api/v1/chunks/${knowledgeId}?page=${page}&page_size=100`,
-          { headers: auth.headers }
-        );
-        if (!res.ok) throw new Error(`WeKnora ${res.status} ${res.statusText}`);
+        const res = await fetch(`/api/weknora/chunks/${knowledgeId}?page=${page}&page_size=100`);
+        if (!res.ok) {
+          const body = await res.json().catch(() => ({}));
+          throw new Error(body.error || `WeKnora ${res.status} ${res.statusText}`);
+        }
         const data = await res.json();
         remoteChunks.push(...(data.data || []));
         if (remoteChunks.length >= (data.total || 0) || !data.data?.length) break;
@@ -140,7 +121,7 @@ export default function WeknoraPushDialog({ open, onClose, projectId, file, onPu
     } finally {
       setLoading(false);
     }
-  }, [projectId, file, knowledgeId, resolveAuth, t]);
+  }, [projectId, file, knowledgeId, t]);
 
   useEffect(() => {
     if (open && knowledgeId) load();
@@ -162,22 +143,17 @@ export default function WeknoraPushDialog({ open, onClose, projectId, file, onPu
     setProgress({ done: 0, total: selected.size });
     const pushed = { ok: 0, failed: [] };
     try {
-      const auth = resolveAuth();
-
       // 更新本地已改分块
       const toUpdate = rows.filter(r => r.status === 'modified' && selected.has(r.local.id));
       for (const row of toUpdate) {
-        const res = await fetch(
-          `${auth.baseUrl}/api/v1/chunks/${knowledgeId}/${row.local.weknoraChunkId}`,
-          {
-            method: 'PUT',
-            headers: { ...auth.headers, 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              content: row.local.content,
-              expected_revision: row.remote.content_revision
-            })
-          }
-        );
+        const res = await fetch(`/api/weknora/chunks/${knowledgeId}/${row.local.weknoraChunkId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            content: row.local.content,
+            expected_revision: row.remote.content_revision
+          })
+        });
         if (res.ok) {
           pushed.ok += 1;
         } else {
@@ -194,10 +170,9 @@ export default function WeknoraPushDialog({ open, onClose, projectId, file, onPu
       if (allowDelete) {
         const toDelete = rows.filter(r => r.status === 'remote-extra');
         for (const row of toDelete) {
-          const res = await fetch(
-            `${auth.baseUrl}/api/v1/chunks/${knowledgeId}/${row.remote.id}`,
-            { method: 'DELETE', headers: auth.headers }
-          );
+          const res = await fetch(`/api/weknora/chunks/${knowledgeId}/${row.remote.id}`, {
+            method: 'DELETE'
+          });
           if (res.ok) pushed.ok += 1;
           else pushed.failed.push({ name: row.remote.id, reason: t('weknora.push.deleteFailed') });
           setProgress(p => ({ ...p, done: p.done + 1 }));

@@ -169,7 +169,10 @@ export default function ChunkList({
   const handleEditChunk = async (chunkId, newContent) => {
     if (onEdit) {
       onEdit(chunkId, newContent);
-      onChunksUpdate();
+      // 可选回调: onEdit 内部已刷新列表, 传了才调用额外刷新
+      if (onChunksUpdate) {
+        onChunksUpdate();
+      }
     }
   };
 

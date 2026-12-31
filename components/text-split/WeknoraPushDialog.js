@@ -59,7 +59,7 @@ function buildDiff(localChunks, remoteChunks) {
 
 /**
  * 把本地编辑过的分块推送回 WeKnora
- * 数据来源: file.path 为 weknora://<knowledgeId> 的文件, 本地分块带 weknoraChunkId
+ * 数据来源: file.weknoraKnowledgeId 非空的文件, 本地分块带 weknoraChunkId
  * 推送方式: PUT /api/weknora/chunks/:knowledgeId/:chunkId { content, expected_revision }
  */
 export default function WeknoraPushDialog({ open, onClose, projectId, file, onPushed }) {
@@ -74,7 +74,7 @@ export default function WeknoraPushDialog({ open, onClose, projectId, file, onPu
   const [result, setResult] = useState(null); // { pushed, failed }
   const [allowDelete, setAllowDelete] = useState(false);
 
-  const knowledgeId = file?.path?.startsWith('weknora://') ? file.path.slice('weknora://'.length) : null;
+  const knowledgeId = file?.weknoraKnowledgeId || null;
 
   const load = useCallback(async () => {
     setError('');

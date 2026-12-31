@@ -834,7 +834,7 @@ export default function FileList({
                       onChange={e => handleCheckboxChange(file.id, e.target.checked)}
                     />
                     <GaPairsIndicator projectId={projectId} fileId={file.id} fileName={file.fileName} />
-                    {file.path?.startsWith('weknora://') && (
+                    {file.weknoraKnowledgeId && (
                       <Tooltip title={t('weknora.push.entry')}>
                         <IconButton
                           color="primary"
